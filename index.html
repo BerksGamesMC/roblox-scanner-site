@@ -1,56 +1,173 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Roblox Script AI Scanner</title>
 
 <style>
-body{background:#111;color:#fff;font-family:Arial;padding:15px}
-textarea,button{width:100%;padding:12px;margin-top:10px;font-size:16px}
-.low{background:#003322}
-.medium{background:#332b00}
-.high{background:#330000}
+:root {
+  --bg1: #0b0f1a;
+  --bg2: #121a2f;
+  --card: rgba(255,255,255,0.06);
+  --border: rgba(255,255,255,0.12);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Inter, Arial, sans-serif;
+  background: radial-gradient(circle at top, #1b2a4a, var(--bg1)),
+              linear-gradient(180deg, var(--bg2), var(--bg1));
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.container {
+  width: 100%;
+  max-width: 700px;
+  background: var(--card);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 24px;
+  box-shadow: 0 0 60px rgba(0,0,0,0.6);
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.subtitle {
+  font-size: 14px;
+  opacity: 0.8;
+  margin-bottom: 18px;
+}
+
+textarea {
+  width: 100%;
+  min-height: 160px;
+  background: rgba(0,0,0,0.4);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: #fff;
+  padding: 14px;
+  font-size: 14px;
+  resize: vertical;
+}
+
+textarea::placeholder {
+  color: rgba(255,255,255,0.5);
+}
+
+button {
+  width: 100%;
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(135deg, #4f8cff, #7aa2ff);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover {
+  opacity: 0.9;
+}
+
+.result {
+  margin-top: 18px;
+  padding: 14px;
+  border-radius: 12px;
+  font-size: 14px;
+  border: 1px solid var(--border);
+}
+
+.low {
+  background: rgba(0,255,160,0.12);
+  border-color: rgba(0,255,160,0.4);
+}
+
+.medium {
+  background: rgba(255,200,0,0.12);
+  border-color: rgba(255,200,0,0.4);
+}
+
+.high {
+  background: rgba(255,70,70,0.12);
+  border-color: rgba(255,70,70,0.4);
+}
+
+.footer {
+  margin-top: 16px;
+  font-size: 11px;
+  opacity: 0.6;
+  text-align: center;
+}
 </style>
 </head>
 
 <body>
 
-<h2>🛡️ Roblox Script Virus Scanner</h2>
+<div class="container">
+  <h1>🛡️ Roblox Script AI Scanner</h1>
+  <div class="subtitle">
+    AI-powered analysis to detect account stealing, malware and suspicious behavior.
+  </div>
 
-<textarea id="code" rows="8"
-placeholder="Scripti veya RAW linki yapıştır"></textarea>
+  <textarea id="code" placeholder="Paste the Roblox script or RAW link here..."></textarea>
 
-<button onclick="scan()">AI ile Tara</button>
+  <button onclick="scan()">Scan with AI</button>
 
-<div id="out"></div>
+  <div id="out" class="result" style="display:none;"></div>
+
+  <div class="footer">
+    ⚠️ This tool does not guarantee safety. Always use scripts from trusted sources.
+  </div>
+</div>
 
 <script>
-async function scan(){
- const code=document.getElementById("code").value;
- const out=document.getElementById("out");
- out.innerText="⏳ AI analiz ediyor...";
+async function scan() {
+  const code = document.getElementById("code").value;
+  const out = document.getElementById("out");
 
- const res=await fetch("https://roblox-ai-scanner.onrender.com/scan",{
-  method:"POST",
-  headers:{"Content-Type":"application/json"},
-  body:JSON.stringify({code})
- });
+  out.style.display = "block";
+  out.className = "result";
+  out.textContent = "⏳ AI is analyzing the script...";
 
- const data=await res.json();
- const r=JSON.parse(data);
+  try {
+    const res = await fetch("https://roblox-ai-scanner.onrender.com/scan", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code })
+    });
 
- out.className=r.risk.toLowerCase();
- out.innerHTML=`
- <b>Risk:</b> ${r.risk}<br>
- <b>Score:</b> ${r.score}%<br>
- <b>Reason:</b> ${r.reason}
- `;
+    const data = await res.json();
+    const r = JSON.parse(data);
+
+    out.className = "result " + r.risk.toLowerCase();
+    out.innerHTML = `
+      <b>Risk Level:</b> ${r.risk}<br>
+      <b>Risk Score:</b> ${r.score}%<br>
+      <b>Explanation:</b> ${r.reason}
+    `;
+  } catch {
+    out.className = "result high";
+    out.textContent = "❌ Failed to analyze the script. Please try again.";
+  }
 }
 </script>
-
-<p style="font-size:12px;opacity:.6">
-⚠️ This tool does not guarantee safety.
-</p>
 
 </body>
 </html>
